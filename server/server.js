@@ -440,6 +440,22 @@ wss.on('connection', (ws) => {
         break;
       }
 
+      case 'died': {
+        if (!room) break;
+        broadcastToRoom(room, { t: 'died', id: meta.id, by: sanitize(msg.by, 40) }, meta.id);
+        break;
+      }
+
+      case 'race': {
+        if (!room) break;
+        broadcastToRoom(room, {
+          t: 'race', id: meta.id,
+          idx: Math.max(0, Math.min(64, num(msg.idx) | 0)),
+          done: !!msg.done, secs: Math.max(0, num(msg.secs) | 0),
+        }, meta.id);
+        break;
+      }
+
       case 'ping': {
         send(ws, { t: 'pong', ts: msg.ts });
         break;
