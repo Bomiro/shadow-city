@@ -1,3 +1,4 @@
+import mqtt from 'mqtt';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -1335,6 +1336,7 @@ const SERVER=(window.SC_SERVER||'').replace(/\/$/,'');
 function setStatus(txt,cls){$('status-text').textContent=txt;$('status-dot').className='dot '+(cls||'')}
 function netSend(obj){if(ws&&ws.readyState===1)ws.send(JSON.stringify(obj))}
 function connectWS(){
+  if(SERVER&&SERVER.startsWith('mqtt'))return; // MQTT transport below
   if(!SERVER){setStatus('السيرفر ما مهيأش — القصة بوحدك خدامة','bad');return}
   setStatus('كنتصل بالسيرفر… (إلا كان ناعس يقدر ياخد حتى دقيقة)');
   try{ws=new WebSocket(SERVER.replace(/^http/,'ws'))}catch(e){setStatus('ما قدرناش نتصلو بالسيرفر — جرّب القصة بوحدك','bad');return}
@@ -1592,7 +1594,7 @@ function tintCloth(root,colorHex){
     const cloned=mats.map(m=>{
       const c=m.clone();const n=(c.name||'').toLowerCase();
       if(!/skin|eye|hair|teeth|tongue|eyebrow|eyelash/.test(n)){
-        c.color=new THREE.Color(colorHex).lerp(new THREE.Color(0xffffff),.18);
+        c.map=null;c.color=new THREE.Color(colorHex).lerp(new THREE.Color(0xffffff),.1);
       }
       return c;
     });
@@ -1635,7 +1637,7 @@ function upgradeHumans(){
     // player
     const pm=makeRealHuman('man',new THREE.Color(player.color).getHex());
     if(pm){pm.position.copy(player.pos);pm.rotation.y=player.ry;
-      pm.add(gunMesh);gunMesh.position.set(.42,1.42,.55);
+      pm.add(gunMesh);gunMesh.position.set(.4,1.32,.38);gunMesh.scale.setScalar(.85);
       scene.remove(player.mesh);player.mesh=pm;scene.add(pm)}
     // pedestrians: mix man/woman with outfit colours
     peds.forEach((ped,i)=>{
@@ -1785,3 +1787,164 @@ window.__SC={
   enterNearestCar:()=>toggleCar(),
   setWanted:n=>{player.wanted=n;updateStats()},
 };
+
+// ---------- MQTT public-broker transport (default online) ----------
+// Free tiers for a WS server were all blocked (Koyeb quota full on every
+// account, Render requires a card), so the shipped online transport is MQTT
+// over WSS via a public broker: outbound WSS works behind CGNAT on phones.
+// Room registry = retained messages; presence = retained + last-will.
+// The Node WS server in server/ speaks the same protocol and can be used by
+// setting localStorage sc_server to its https URL.
+const MQTT_BROKERS=localStorage.getItem('sc_mqtt')?[localStorage.getItem('sc_mqtt')]:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
+let mqBrokerIdx=0,mqEverConnected=false;
+const MQ='sc1';
+let mq=null,mqRooms=new Map(),mqPresence=new Map(),mqMembers=new Map(),mqHostId=null,mqConnectAt=0;
+const useMqtt=!SERVER||SERVER.startsWith('mqtt');
+function mqPublish(topic,obj,retain){
+  if(mq&&mq.connected)mq.publish(topic,typeof obj==='string'?obj:JSON.stringify(obj),{qos:retain?1:0,retain:!!retain});
+}
+function mqRoomsList(){
+  const out=[];const now=Date.now();
+  for(const[id,r]of mqRooms){
+    let count=0,hostAlive=false;
+    for(const[key,p]of mqPresence){
+      if(p.roomId===id){count++;if(p.id===r.hostId)hostAlive=true}
+    }
+    if(!hostAlive&&now-mqConnectAt>9000&&count===0)continue;
+    out.push({id,name:r.name,host:r.host,max:r.max,mode:r.mode,count:Math.max(count,hostAlive?1:0),created:r.created,hostId:r.hostId});
+  }
+  return out.sort((a,b)=>b.count-a.count);
+}
+function mqRefreshRooms(){rooms=mqRoomsList();renderRooms()}
+function connectMqtt(willRoomId){
+  if(mq){try{mq.end(true)}catch(e){}}
+  myId=myId||('p'+Math.random().toString(36).slice(2,10));
+  const opts={clientId:'sc-'+myId+'-'+Math.random().toString(36).slice(2,6),clean:true,connectTimeout:12000,reconnectPeriod:4000};
+  if(willRoomId){
+    opts.will={topic:`${MQ}/presence/${willRoomId}/${myId}`,payload:'',qos:1,retain:true};
+  }
+  setStatus('كنتصل بسيرفر الغرف…');
+  mq=mqtt.connect(MQTT_BROKERS[mqBrokerIdx%MQTT_BROKERS.length],opts);
+  mq.on('connect',()=>{
+    wsReady=true;mqEverConnected=true;mqConnectAt=Date.now();
+    setStatus('متصل — الغرف كتبان لجميع اللاعبين','ok');
+    mq.subscribe([`${MQ}/rooms/+`,`${MQ}/presence/+/+`],{qos:1});
+    if(currentRoom){
+      mq.subscribe(`${MQ}/room/${currentRoom.id}/msg`,{qos:0});
+      mqPublish(`${MQ}/presence/${currentRoom.id}/${myId}`,{id:myId,roomId:currentRoom.id,...playerInfo()},true);
+      if(mqHostId===myId)mqPublish(`${MQ}/rooms/${currentRoom.id}`,
+        {name:currentRoom.name,host:player.name||'ياسين',hostId:myId,max:currentRoom.max,mode:currentRoom.mode,created:currentRoom.created},true);
+    }
+  });
+  mq.on('message',(topic,payload)=>{
+    const parts=topic.split('/');const text=payload.toString();
+    if(parts[1]==='rooms'){
+      const id=parts[2];
+      if(!text){mqRooms.delete(id)}
+      else{try{mqRooms.set(id,JSON.parse(text))}catch(e){}}
+      mqRefreshRooms();return;
+    }
+    if(parts[1]==='presence'){
+      const key=parts[2]+'/'+parts[3];
+      if(!text){
+        const gone=mqPresence.get(key);mqPresence.delete(key);
+        if(gone&&currentRoom&&gone.roomId===currentRoom.id&&gone.id!==myId&&mqMembers.has(gone.id)){
+          const m=mqMembers.get(gone.id);mqMembers.delete(gone.id);
+          onNet({t:'pleave',id:gone.id,name:m.name});
+          mqMaybeTakeHost(gone.id);
+        }
+      }else{
+        try{const p=JSON.parse(text);mqPresence.set(key,p);
+          if(currentRoom&&p.roomId===currentRoom.id&&p.id!==myId&&!mqMembers.has(p.id)){
+            mqMembers.set(p.id,p);onNet({t:'pjoin',player:p});
+          }
+        }catch(e){}
+      }
+      mqRefreshRooms();return;
+    }
+    if(parts[1]==='room'&&currentRoom&&parts[2]===currentRoom.id){
+      let m;try{m=JSON.parse(text)}catch(e){return}
+      if(m.from===myId)return;
+      if(m.t==='chat')onNet({t:'chat',id:m.from,name:m.name,msg:m.msg});
+      else if(m.t==='state')onNet({t:'pstate',id:m.from,...m.s});
+      else if(m.t==='emote')onNet({t:'emote',id:m.from,e:m.e});
+      else if(m.t==='shot')onNet({t:'shot',id:m.from,...m.s});
+      else if(m.t==='hit'&&m.target===myId)onNet({t:'hit',from:m.from,name:m.name,dmg:m.dmg,w:m.w});
+      else if(m.t==='pleave'&&mqMembers.has(m.from)){
+        const mem=mqMembers.get(m.from);mqMembers.delete(m.from);
+        onNet({t:'pleave',id:m.from,name:mem.name});mqMaybeTakeHost(m.from);
+      }
+    }
+  });
+  mq.on('error',()=>{
+    if(!mqEverConnected&&mqBrokerIdx<MQTT_BROKERS.length-1){
+      mqBrokerIdx++;const wr=currentRoom?currentRoom.id:null;
+      setTimeout(()=>connectMqtt(wr),600);
+    }
+  });
+  mq.on('close',()=>{if(wsReady){wsReady=false;setStatus('تقطع الاتصال — كنعاود نتصل… القصة بوحدك خدامة','bad')}});
+}
+function mqMaybeTakeHost(leftId){
+  if(!currentRoom||mqHostId!==leftId)return;
+  const ids=[myId,...mqMembers.keys()].sort();
+  if(ids[0]===myId){
+    mqHostId=myId;
+    mqPublish(`${MQ}/rooms/${currentRoom.id}`,
+      {name:currentRoom.name,host:player.name||'ياسين',hostId:myId,max:currentRoom.max,mode:currentRoom.mode,created:currentRoom.created},true);
+    toast('ولّيتي نتا مضيف الغرفة');
+  }else mqHostId=ids[0];
+}
+function mqJoin(room,spawnIdx){
+  currentRoom=room;mqMembers=new Map();
+  for(const p of mqPresence.values())
+    if(p.roomId===room.id&&p.id!==myId)mqMembers.set(p.id,p);
+  connectMqtt(room.id); // reconnect with last-will for presence cleanup
+  const players=[{id:myId,...playerInfo()},...mqMembers.values()];
+  const a=(spawnIdx||0)*Math.PI/4;
+  onNet({t:'joined',room:{...room,count:players.length},you:myId,players,
+    spawn:{x:Math.cos(a)*6,z:Math.sin(a)*6}});
+}
+const _createRoom=createRoom,_joinRoom=joinRoom,_leaveRoom=leaveRoom,_netSend=netSend;
+createRoom=function(name,max,modeSel){
+  if(!useMqtt)return _createRoom(name,max,modeSel);
+  if(!wsReady){$('lobby-msg').textContent='مازال كنتصل بالسيرفر — صبر ثواني وعاود.';return}
+  const id='r'+Math.random().toString(36).slice(2,10);
+  const room={id,name:name||('غرفة '+(player.name||'ياسين')),host:player.name||'ياسين',hostId:myId,
+    max:clamp(max||8,2,16),mode:modeSel||'free',created:Date.now(),count:1};
+  mqHostId=myId;
+  mqPublish(`${MQ}/rooms/${id}`,{name:room.name,host:room.host,hostId:myId,max:room.max,mode:room.mode,created:room.created},true);
+  mqRooms.set(id,room);mqRefreshRooms();
+  mqJoin(room,0);
+};
+joinRoom=function(id){
+  if(!useMqtt)return _joinRoom(id);
+  if(!wsReady){$('lobby-msg').textContent='مازال كنتصل بالسيرفر — صبر ثواني وعاود.';return}
+  const room=mqRoomsList().find(r=>r.id===id);
+  if(!room){$('lobby-msg').textContent='هاد الغرفة ما بقاتش موجودة.';return}
+  if(room.count>=room.max){$('lobby-msg').textContent='الغرفة عامرة.';return}
+  mqHostId=room.hostId;
+  mqJoin(room,room.count);
+};
+leaveRoom=function(){
+  if(!useMqtt)return _leaveRoom();
+  if(currentRoom){
+    mqPublish(`${MQ}/room/${currentRoom.id}/msg`,{t:'pleave',from:myId});
+    mqPublish(`${MQ}/presence/${currentRoom.id}/${myId}`,'',true);
+    if(mqHostId===myId&&mqMembers.size===0)mqPublish(`${MQ}/rooms/${currentRoom.id}`,'',true);
+    mq.unsubscribe(`${MQ}/room/${currentRoom.id}/msg`);
+  }
+  clearRemotes();currentRoom=null;mqMembers=new Map();mode='lobby';
+  $('hud').classList.remove('on');$('lobby').style.display='block';
+  saveGame();mqRefreshRooms();
+};
+netSend=function(obj){
+  if(!useMqtt)return _netSend(obj);
+  if(!currentRoom)return;
+  const topic=`${MQ}/room/${currentRoom.id}/msg`;
+  if(obj.t==='state')mqPublish(topic,{t:'state',from:myId,s:{x:obj.x,y:obj.y,z:obj.z,ry:obj.ry,anim:obj.anim,veh:obj.veh,hp:obj.hp}});
+  else if(obj.t==='chat')mqPublish(topic,{t:'chat',from:myId,name:player.name||'ياسين',msg:obj.msg});
+  else if(obj.t==='emote')mqPublish(topic,{t:'emote',from:myId,e:obj.e});
+  else if(obj.t==='shot')mqPublish(topic,{t:'shot',from:myId,s:{x:obj.x,y:obj.y,z:obj.z,dx:obj.dx,dy:obj.dy,dz:obj.dz,w:obj.w}});
+  else if(obj.t==='hit')mqPublish(topic,{t:'hit',from:myId,name:player.name||'ياسين',target:obj.target,dmg:obj.dmg,w:obj.w});
+};
+if(useMqtt){clearTimeout(reconnectT);if(ws){try{ws.close()}catch(e){}}connectMqtt(null)}
