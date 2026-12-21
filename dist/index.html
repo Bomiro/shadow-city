@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>مدينة الظل — Shadow City</title>
+<meta name="theme-color" content="#0b1020">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b1020;font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font-family:inherit;cursor:pointer}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#3b4a7a;border-radius:3px}
+/* ---------- LOBBY ---------- */
+#lobby{position:fixed;inset:0;z-index:40;overflow-y:auto;background:radial-gradient(120% 90% at 50% 0%,#23356e 0%,#101a3d 45%,#070b1c 100%);padding:14px 14px 30px}
+#lobby .wrap{max-width:860px;margin:0 auto}
+.logo{text-align:center;margin:8px 0 2px}
+.logo h1{margin:0;font-size:clamp(34px,8vw,58px);font-weight:900;letter-spacing:.5px;background:linear-gradient(180deg,#ffe9a8,#ffb347 55%,#ff7a3c);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 4px 24px rgba(255,150,50,.25)}
+.logo .en{font-size:clamp(12px,3vw,16px);letter-spacing:6px;color:#9db4ff;font-weight:700}
+.logo p{color:#c7d2f5;margin:8px auto 0;max-width:560px;font-size:14px;line-height:1.7}
+.card{background:rgba(16,24,54,.82);border:1px solid #2c3c78;border-radius:16px;padding:14px;margin-top:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card h2{margin:0 0 10px;font-size:17px;color:#ffd98a}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#player-name{flex:1;min-width:150px;background:#0a1230;border:1px solid #33448a;color:#fff;border-radius:10px;padding:11px 12px;font-size:16px;outline:none}
+.swatches{display:flex;gap:7px}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.sw.sel{border-color:#fff;transform:scale(1.12)}
+#server-status{font-size:13px;color:#9db4ff;margin-top:10px;display:flex;gap:8px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%;background:#f5b301;flex:none}
+.dot.ok{background:#2ecc71}.dot.bad{background:#e74c3c}
+.bigbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+@media(max-width:560px){.bigbtns{grid-template-columns:1fr}}
+.bigbtn{border:none;border-radius:14px;padding:15px 10px;font-size:17px;font-weight:800;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.bigbtn small{display:block;font-size:12px;font-weight:500;opacity:.85;margin-top:3px}
+#btn-quick{background:linear-gradient(135deg,#ff8a3c,#ff5e62)}
+#btn-create{background:linear-gradient(135deg,#2fbf71,#1d8f57)}
+#btn-solo{background:linear-gradient(135deg,#3b6fe0,#274b9e)}
+.bigbtn:active{transform:scale(.98)}
+#rooms-list{display:flex;flex-direction:column;gap:8px;min-height:60px}
+.room-row{display:flex;align-items:center;gap:10px;background:#0d173c;border:1px solid #27366e;border-radius:12px;padding:10px 12px}
+.room-row .info{flex:1;min-width:0}
+.room-row .rname{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room-row .rmeta{font-size:12px;color:#9db4ff;margin-top:2px}
+.mode-tag{font-size:11px;background:#22336e;color:#ffd98a;border-radius:20px;padding:3px 9px;font-weight:700;flex:none}
+.pcount{font-weight:800;color:#7ee2a8;flex:none;font-size:15px}
+.join-btn{background:linear-gradient(135deg,#ffb347,#ff7a3c);border:none;color:#241300;font-weight:900;border-radius:10px;padding:10px 20px;font-size:15px;flex:none}
+.join-btn:disabled{opacity:.45}
+.empty-rooms{text-align:center;color:#8fa3dd;padding:22px 10px;font-size:14px;line-height:1.8}
+#create-form{display:none}
+#create-form.open{display:block}
+#create-form input,#create-form select{background:#0a1230;border:1px solid #33448a;color:#fff;border-radius:10px;padding:11px;font-size:15px;outline:none}
+#room-name{flex:2;min-width:160px}
+#btn-create-confirm{background:linear-gradient(135deg,#2fbf71,#1d8f57);border:none;color:#fff;font-weight:900;border-radius:10px;padding:11px 22px;font-size:15px}
+.howto{font-size:13px;color:#aebdf0;line-height:2}
+.howto b{color:#ffd98a}
+#lobby-msg{color:#ff9d9d;font-size:13px;margin-top:8px;min-height:18px;text-align:center}
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;z-index:20;pointer-events:none;display:none}
+#hud.on{display:block}
+#minimap-wrap{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;width:128px;height:128px;border-radius:50%;overflow:hidden;border:3px solid rgba(255,255,255,.75);box-shadow:0 4px 16px rgba(0,0,0,.5);background:#1a2a1a}
+#minimap{width:100%;height:100%}
+#district{position:absolute;top:calc(144px + env(safe-area-inset-top));left:10px;background:rgba(5,10,28,.55);padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;color:#ffd98a}
+#objective{position:absolute;top:calc(172px + env(safe-area-inset-top));left:10px;max-width:min(300px,62vw);background:rgba(5,10,28,.62);border-inline-start:3px solid #ffb347;padding:7px 10px;border-radius:8px;font-size:13px;line-height:1.6}
+#objective b{color:#ffd98a}
+#stats{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;text-align:right}
+#money{font-size:22px;font-weight:900;color:#7ee2a8;text-shadow:0 2px 6px #000}
+#wanted{font-size:17px;letter-spacing:2px;color:#ffd23c;text-shadow:0 2px 6px #000;min-height:22px}
+#clock{font-size:13px;color:#dbe4ff;text-shadow:0 1px 4px #000}
+#fps{font-size:11px;color:#9db4ff}
+#bars{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(300px,44vw)}
+.bar{height:9px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.5);border-radius:6px;overflow:hidden;margin-top:4px}
+.bar>i{display:block;height:100%;transition:width .25s}
+#hp-fill{background:linear-gradient(90deg,#2ecc71,#7ee2a8)}
+#armor-fill{background:linear-gradient(90deg,#3b9be0,#8fd0ff)}
+#ammo{position:absolute;bottom:calc(34px + env(safe-area-inset-bottom));right:16px;font-size:20px;font-weight:900;text-shadow:0 2px 6px #000;text-align:end}
+#weapon-name{font-size:12px;color:#ffd98a;font-weight:700}
+#speedo{position:absolute;bottom:calc(70px + env(safe-area-inset-bottom));right:16px;font-size:26px;font-weight:900;text-shadow:0 2px 6px #000;display:none}
+#speedo small{font-size:12px;color:#9db4ff}
+#crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:22px;height:22px;display:none}
+#crosshair:before,#crosshair:after{content:'';position:absolute;background:rgba(255,255,255,.9);box-shadow:0 0 3px #000}
+#crosshair:before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%)}
+#crosshair:after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%)}
+#toasts{position:absolute;bottom:calc(120px + env(safe-area-inset-bottom));left:12px;display:flex;flex-direction:column;gap:5px;max-width:70vw}
+.toast{background:rgba(5,10,28,.72);border-inline-start:3px solid #2ecc71;padding:6px 11px;border-radius:8px;font-size:13px;animation:tin .25s}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+#killfeed{position:absolute;top:calc(96px + env(safe-area-inset-top));right:12px;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+.kf{background:rgba(5,10,28,.55);padding:3px 9px;border-radius:14px;font-size:12px;color:#ffd9d9}
+#dialogue{position:absolute;bottom:calc(58px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(620px,92vw);background:rgba(6,10,30,.88);border:1px solid #33448a;border-radius:14px;padding:12px 16px;display:none;pointer-events:auto}
+#dialogue .who{color:#ffb347;font-weight:900;font-size:14px}
+#dialogue .txt{font-size:16px;line-height:1.8;margin:4px 0 8px}
+#dialogue button{background:#ffb347;border:none;border-radius:9px;padding:8px 20px;font-weight:900;color:#241300}
+#chat-box{position:absolute;bottom:calc(150px + env(safe-area-inset-bottom));left:12px;width:min(320px,72vw);display:none;flex-direction:column;gap:6px;pointer-events:auto}
+#chat-log{background:rgba(5,10,28,.6);border-radius:10px;padding:8px 10px;font-size:13px;max-height:130px;overflow-y:auto;line-height:1.7}
+#chat-log b{color:#ffd98a}
+.chat-row{display:flex;gap:6px}
+#chat-input{flex:1;background:rgba(5,10,28,.85);border:1px solid #33448a;color:#fff;border-radius:9px;padding:9px;font-size:14px;outline:none;min-width:0}
+#chat-send{background:#ffb347;border:none;border-radius:9px;padding:9px 16px;font-weight:900;color:#241300}
+.nameplate{position:absolute;transform:translate(-50%,-100%);background:rgba(5,10,28,.55);padding:2px 8px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none}
+.nameplate .hpbar{height:4px;background:#333;border-radius:2px;margin-top:2px;overflow:hidden}
+.nameplate .hpbar>i{display:block;height:100%;background:#2ecc71}
+/* touch controls */
+#joy{position:absolute;bottom:calc(86px + env(safe-area-inset-bottom));left:22px;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none}
+#joy-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.6);transform:translate(-50%,-50%)}
+.tbtn{position:absolute;border-radius:50%;background:rgba(10,16,40,.45);border:2px solid rgba(255,255,255,.45);color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none;padding:0}
+.tbtn svg{width:58%;height:58%;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tbtn:active,.tbtn.held{background:rgba(255,179,71,.55)}
+#btn-fire{bottom:calc(96px + env(safe-area-inset-bottom));right:24px;width:92px;height:92px;background:rgba(200,40,40,.4)}
+#btn-jump{bottom:calc(196px + env(safe-area-inset-bottom));right:34px;width:64px;height:64px}
+#btn-enter{bottom:calc(104px + env(safe-area-inset-bottom));right:128px;width:64px;height:64px}
+#btn-aim{bottom:calc(186px + env(safe-area-inset-bottom));right:112px;width:58px;height:58px}
+#btn-weapon{bottom:calc(262px + env(safe-area-inset-bottom));right:30px;width:54px;height:54px}
+#btn-sprint{bottom:calc(230px + env(safe-area-inset-bottom));left:160px;width:54px;height:54px}
+.topbtns{position:absolute;top:calc(86px + env(safe-area-inset-top));right:10px;display:flex;gap:8px;pointer-events:auto}
+.topbtns .tbtn{position:static;width:44px;height:44px}
+#pause-menu{position:fixed;inset:0;z-index:30;background:rgba(4,7,20,.82);display:none;overflow-y:auto;padding:20px 14px}
+#pause-menu.open{display:block}
+#pause-menu .wrap{max-width:520px;margin:0 auto}
+#pause-menu h2{text-align:center;color:#ffd98a}
+.pbtn{display:block;width:100%;margin:9px 0;background:#16225a;border:1px solid #33448a;color:#fff;border-radius:12px;padding:14px;font-size:16px;font-weight:800}
+.pbtn:active{background:#22336e}
+.qrow{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.qbtn{background:#0d173c;border:1px solid #33448a;color:#c7d2f5;border-radius:20px;padding:8px 14px;font-weight:700}
+.qbtn.sel{background:#ffb347;color:#241300;border-color:#ffb347}
+#fullmap{position:fixed;inset:0;z-index:28;background:rgba(4,8,24,.94);display:none;flex-direction:column;align-items:center;padding:14px}
+#fullmap.open{display:flex}
+#fullmap canvas{max-width:min(92vw,78vh);max-height:78vh;border-radius:14px;border:2px solid #33448a}
+#fullmap .hint{color:#9db4ff;font-size:13px;margin:10px;text-align:center;line-height:1.8}
+#fullmap button{background:#ffb347;border:none;border-radius:10px;padding:10px 26px;font-weight:900;color:#241300;font-size:15px}
+#wasted{position:fixed;inset:0;z-index:35;background:rgba(60,0,0,.55);display:none;align-items:center;justify-content:center;flex-direction:column}
+#wasted h1{font-size:clamp(40px,11vw,84px);margin:0;color:#ffdddd;letter-spacing:4px;text-shadow:0 6px 30px #000}
+#wasted p{color:#ffd9d9;font-size:16px}
+@media(pointer:fine){#joy,.tbtn.touchonly{display:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="lobby">
+ <div class="wrap">
+  <div class="logo">
+   <h1>مدينة الظل</h1>
+   <div class="en">SHADOW CITY</div>
+   <p>عالم مفتوح كبير على الساحل: سوق قديم، ميناء، شاطئ وتلال. العب القصة بوحدك، ولا دخل أونلاين — أي غرفة كتصاوب كتبان لجميع اللاعبين، بلا كود وبلا دعوة.</p>
+  </div>
+  <div class="card">
+   <h2>اللاعب</h2>
+   <div class="row">
+    <input id="player-name" maxlength="20" placeholder="سميتك فالمدينة…">
+    <div class="swatches" id="swatches"></div>
+   </div>
+   <div id="server-status"><span class="dot" id="status-dot"></span><span id="status-text">كنتصل بالسيرفر…</span></div>
+  </div>
+  <div class="bigbtns">
+   <button class="bigbtn" id="btn-quick">دخول سريع<small>أقرب غرفة فيها بلاصة</small></button>
+   <button class="bigbtn" id="btn-create">صاوب غرفة<small>غادي تبان لجميع اللاعبين</small></button>
+   <button class="bigbtn" id="btn-solo">القصة بوحدي<small>بلا أنترنت، تقدمك محفوظ</small></button>
+  </div>
+  <div class="card" id="create-form">
+   <h2>غرفة جديدة — عمومية، بلا كود</h2>
+   <div class="row">
+    <input id="room-name" maxlength="40" placeholder="سمية الغرفة…">
+    <select id="room-max">
+     <option value="4">4 لاعبين</option><option value="8" selected>8 لاعبين</option>
+     <option value="12">12 لاعب</option><option value="16">16 لاعب</option>
+    </select>
+    <select id="room-mode">
+     <option value="free" selected>تجوال حر</option><option value="story">قصة تعاونية</option><option value="race">سباق</option>
+    </select>
+    <button id="btn-create-confirm">صاوب ودخل</button>
+   </div>
+  </div>
+  <div class="card">
+   <h2>الغرف المفتوحة دابا <span id="rooms-count" style="color:#7ee2a8"></span></h2>
+   <div id="rooms-list"><div class="empty-rooms">كنقلب على الغرف…</div></div>
+   <div id="lobby-msg"></div>
+  </div>
+  <div class="card howto">
+   <b>كيفاش تلعب:</b> الجويستيك على اليسر، الأزرار على اليمن، جرّ الشاشة باش تدوّر الكاميرا. فالكمبيوتر: WASD + الفأرة، Shift للجري، Space للقفز، E للسيارة، F للتصويب، M للخريطة، T للدردشة. كيدعم يد التحكم (Gamepad).
+  </div>
+ </div>
+</div>
+
+<div id="hud">
+ <div id="minimap-wrap"><canvas id="minimap" width="256" height="256"></canvas></div>
+ <div id="district">وسط المدينة</div>
+ <div id="objective"></div>
+ <div id="stats">
+  <div id="money">0 درهم</div>
+  <div id="wanted"></div>
+  <div id="clock"></div>
+  <div id="fps"></div>
+ </div>
+ <div class="topbtns">
+  <button class="tbtn" id="btn-map" title="الخريطة"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></button>
+  <button class="tbtn" id="btn-chat" title="الدردشة"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg></button>
+  <button class="tbtn" id="btn-pause" title="القائمة"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+ </div>
+ <div id="killfeed"></div>
+ <div id="crosshair"></div>
+ <div id="toasts"></div>
+ <div id="chat-box">
+  <div id="chat-log"></div>
+  <div class="chat-row"><input id="chat-input" maxlength="200" placeholder="كتب رسالة…"><button id="chat-send">صيفط</button></div>
+ </div>
+ <div id="dialogue"><div class="who"></div><div class="txt"></div><button id="dlg-next">كمّل</button></div>
+ <div id="bars">
+  <div class="bar"><i id="armor-fill" style="width:0%"></i></div>
+  <div class="bar"><i id="hp-fill" style="width:100%"></i></div>
+ </div>
+ <div id="ammo"><div id="weapon-name"></div><span id="ammo-num"></span></div>
+ <div id="speedo">0 <small>كم/س</small></div>
+ <div id="joy" class="touchonly"><div id="joy-knob"></div></div>
+ <button class="tbtn touchonly" id="btn-fire"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+ <button class="tbtn touchonly" id="btn-jump"><svg viewBox="0 0 24 24"><path d="M12 19V6M6 11l6-6 6 6"/></svg></button>
+ <button class="tbtn touchonly" id="btn-enter"><svg viewBox="0 0 24 24"><path d="M4 16l1.5-6A2 2 0 0 1 7.4 8.5h9.2a2 2 0 0 1 1.9 1.5L20 16"/><path d="M3 16h18v4h-2.5M3 20h2.5"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/></svg></button>
+ <button class="tbtn touchonly" id="btn-aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg></button>
+ <button class="tbtn touchonly" id="btn-weapon"><svg viewBox="0 0 24 24"><path d="M4 8h13l3 3-3 3H4z"/><path d="M8 14v6h4v-6"/></svg></button>
+ <button class="tbtn touchonly" id="btn-sprint"><svg viewBox="0 0 24 24"><path d="M13 3 5 13h5l-1 8 8-11h-5z"/></svg></button>
+ <div id="plates"></div>
+</div>
+
+<div id="fullmap">
+ <canvas id="fullmap-canvas" width="900" height="900"></canvas>
+ <div class="hint">ضغط على الخريطة باش تحط علامة GPS — الخط الأصفر غادي يوصّلك ليها</div>
+ <button id="fullmap-close">رجوع للعب</button>
+</div>
+
+<div id="pause-menu">
+ <div class="wrap">
+  <h2>مدينة الظل</h2>
+  <div class="card">
+   <h2 style="text-align:center">جودة الرسوم</h2>
+   <div class="qrow" id="quality-row">
+    <button class="qbtn" data-q="auto">تلقائي</button>
+    <button class="qbtn" data-q="perf">أداء</button>
+    <button class="qbtn" data-q="balanced">متوازن</button>
+    <button class="qbtn" data-q="beauty">جمال</button>
+    <button class="qbtn" data-q="ultra">قصوى</button>
+   </div>
+   <div style="text-align:center;color:#8fa3dd;font-size:12px">القصوى كتسخّن التيليفون — جرّبها على مسؤوليتك</div>
+  </div>
+  <button class="pbtn" id="pm-resume">كمّل اللعب</button>
+  <button class="pbtn" id="pm-weather">بدّل الطقس (شمس / شتا)</button>
+  <button class="pbtn" id="pm-time">بدّل الوقت (نهار / ليل)</button>
+  <button class="pbtn" id="pm-emote">رقصة / تحية</button>
+  <button class="pbtn" id="pm-save">حفظ التقدم</button>
+  <button class="pbtn" id="pm-leave">اخرج للوبي</button>
+ </div>
+</div>
+
+<div id="wasted"><h1>طِحتي</h1><p id="wasted-txt">غادي تفيق فالمستشفى…</p></div>
+
+<script>
+window.SC_SERVER = localStorage.getItem('sc_server') || 'mqtt';
+</script>
+<script src="game.js"></script>
+</body>
+</html>
