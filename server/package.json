@@ -1,0 +1,1 @@
+{"dependencies":{"ws":"^8.18.0"},"description":"WebSocket game server for «مدينة الظل — Shadow City» (public room browser, no invite codes)","engines":{"node":">=18"},"main":"server.js","name":"shadow-city-server","scripts":{"start":"node server.js","test":"node test.mjs"},"version":"1.0.0"}
