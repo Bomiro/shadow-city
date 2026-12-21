@@ -17,14 +17,24 @@
 - `models/car-pickup.glb` — "Pickup Truck" by Quaternius, https://poly.pizza/m/qn4grQgHm8 — 273 KB → 55 KB
 - `models/car-truck.glb` — "Truck" by Quaternius, https://poly.pizza/m/cXw6oiFtZ8 — 327 KB → 63 KB
 - Licence verified CC0 on each Poly Pizza page (2026-12-21). Paint tinted in code
-  (sedan body reused for taxi/sport with colours). Motorcycle stays procedural
-  (no suitable realistic CC0 bike found in time) — noted honestly.
+  (sedan body reused for taxi/sport with colours).
+
+### Vehicles added in Round 2
+- `models/car-bus.glb` (89 KB) and `models/car-ambulance.glb` (82 KB) — from
+  "Free Low Poly Vehicles Pack" by **Raphael Gonçalves (Rgsdev)**,
+  https://opengameart.org/content/free-low-poly-vehicles-pack — **CC0 1.0**
+  (verified on the OpenGameArt page and in the pack's License.txt, 2026-12-21).
+  Converted FBX→GLB (units/centring only, geometry and colours unchanged).
+- `models/car-moto.glb` (110 KB) — "Motorcycle" by **Poly by Google**,
+  https://poly.pizza/m/dse64pqMKAR — **CC BY 3.0** (attribution: Poly by Google,
+  via Poly Pizza). Unmodified GLB download.
 
 ### City / buildings / props
 - Procedural (instanced buildings with painted window texture, port containers,
   crane, lighthouse, trees, streetlights) — no suitable realistic CC0 city pack
-  fit the performance budget for Round 1; Kenney City Kit is stylised low-poly
-  and its direct download was not reachable. Revisit in Round 2.
+  fit the performance budget; Kenney City Kit is stylised low-poly. Buildings
+  stay procedural instanced with painted window textures (Round 2 interiors are
+  original geometry too).
 
 ## Engine / libraries
 - Three.js (MIT), ws (MIT), esbuild (MIT), glTF-Transform (MIT) for compression.
