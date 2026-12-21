@@ -57,23 +57,26 @@ button{font-family:inherit;cursor:pointer}
 /* ---------- HUD ---------- */
 #hud{position:fixed;inset:0;z-index:20;pointer-events:none;display:none}
 #hud.on{display:block}
-#minimap-wrap{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;width:128px;height:128px;border-radius:50%;overflow:hidden;border:3px solid rgba(255,255,255,.75);box-shadow:0 4px 16px rgba(0,0,0,.5);background:#1a2a1a}
+#minimap-wrap{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;width:104px;height:104px;border-radius:50%;overflow:hidden;border:3px solid rgba(255,255,255,.75);box-shadow:0 4px 16px rgba(0,0,0,.5);background:#1a2a1a}
 #minimap{width:100%;height:100%}
-#district{position:absolute;top:calc(144px + env(safe-area-inset-top));left:10px;background:rgba(5,10,28,.55);padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;color:#ffd98a}
-#objective{position:absolute;top:calc(172px + env(safe-area-inset-top));left:10px;max-width:min(300px,62vw);background:rgba(5,10,28,.62);border-inline-start:3px solid #ffb347;padding:7px 10px;border-radius:8px;font-size:13px;line-height:1.6}
+#district{position:absolute;top:calc(120px + env(safe-area-inset-top));left:10px;background:rgba(5,10,28,.55);padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;color:#ffd98a}
+#objective{position:absolute;top:calc(148px + env(safe-area-inset-top));left:10px;max-width:min(270px,58vw);background:rgba(5,10,28,.62);border-inline-start:3px solid #ffb347;padding:7px 10px;border-radius:8px;font-size:13px;line-height:1.6}
 #objective b{color:#ffd98a}
-#stats{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;text-align:right}
-#money{font-size:22px;font-weight:900;color:#7ee2a8;text-shadow:0 2px 6px #000}
-#wanted{font-size:17px;letter-spacing:2px;color:#ffd23c;text-shadow:0 2px 6px #000;min-height:22px}
-#clock{font-size:13px;color:#dbe4ff;text-shadow:0 1px 4px #000}
-#fps{font-size:11px;color:#9db4ff}
-#bars{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(300px,44vw)}
-.bar{height:9px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.5);border-radius:6px;overflow:hidden;margin-top:4px}
+#stats{position:absolute;top:calc(8px + env(safe-area-inset-top));right:10px;text-align:right;background:rgba(5,10,28,.42);border-radius:12px;padding:4px 10px 5px}
+#money{font-size:20px;line-height:1.15;font-weight:900;color:#7ee2a8;text-shadow:0 2px 6px #000}
+#wanted{font-size:15px;letter-spacing:2px;color:#ffd23c;text-shadow:0 2px 6px #000;min-height:19px;line-height:1.2}
+#clock{font-size:12px;color:#dbe4ff;text-shadow:0 1px 4px #000;display:inline}
+#fps{font-size:11px;color:#9db4ff;display:inline;margin-inline-start:7px;font-weight:700}
+#bars{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(280px,42vw)}
+.barrow{display:flex;align-items:center;gap:6px;margin-top:4px}
+.barrow span{font-size:10px;font-weight:800;color:#dbe4ff;text-shadow:0 1px 3px #000;width:26px;text-align:end;flex:none}
+.bar{flex:1;height:9px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.5);border-radius:6px;overflow:hidden}
 .bar>i{display:block;height:100%;transition:width .25s}
 #hp-fill{background:linear-gradient(90deg,#2ecc71,#7ee2a8)}
 #armor-fill{background:linear-gradient(90deg,#3b9be0,#8fd0ff)}
-#ammo{position:absolute;bottom:calc(34px + env(safe-area-inset-bottom));right:16px;font-size:20px;font-weight:900;text-shadow:0 2px 6px #000;text-align:end}
+#ammo{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom));right:16px;font-size:22px;font-weight:900;text-shadow:0 2px 6px #000;text-align:end}
 #weapon-name{font-size:12px;color:#ffd98a;font-weight:700}
+#ammo-num small{font-size:12px;color:#9db4ff;font-weight:700}
 #speedo{position:absolute;bottom:calc(70px + env(safe-area-inset-bottom));right:16px;font-size:26px;font-weight:900;text-shadow:0 2px 6px #000;display:none}
 #speedo small{font-size:12px;color:#9db4ff}
 #crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:22px;height:22px;display:none}
@@ -83,7 +86,7 @@ button{font-family:inherit;cursor:pointer}
 #toasts{position:absolute;bottom:calc(120px + env(safe-area-inset-bottom));left:12px;display:flex;flex-direction:column;gap:5px;max-width:70vw}
 .toast{background:rgba(5,10,28,.72);border-inline-start:3px solid #2ecc71;padding:6px 11px;border-radius:8px;font-size:13px;animation:tin .25s}
 @keyframes tin{from{opacity:0;transform:translateY(8px)}}
-#killfeed{position:absolute;top:calc(96px + env(safe-area-inset-top));right:12px;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+#killfeed{position:absolute;top:calc(154px + env(safe-area-inset-top));right:12px;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
 .kf{background:rgba(5,10,28,.55);padding:3px 9px;border-radius:14px;font-size:12px;color:#ffd9d9}
 #dialogue{position:absolute;bottom:calc(58px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(620px,92vw);background:rgba(6,10,30,.88);border:1px solid #33448a;border-radius:14px;padding:12px 16px;display:none;pointer-events:auto}
 #dialogue .who{color:#ffb347;font-weight:900;font-size:14px}
@@ -99,7 +102,7 @@ button{font-family:inherit;cursor:pointer}
 .nameplate .hpbar{height:4px;background:#333;border-radius:2px;margin-top:2px;overflow:hidden}
 .nameplate .hpbar>i{display:block;height:100%;background:#2ecc71}
 /* touch controls */
-#joy{position:absolute;bottom:calc(86px + env(safe-area-inset-bottom));left:22px;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none}
+#joy{position:absolute;bottom:calc(76px + env(safe-area-inset-bottom));left:20px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none}
 #joy-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.6);transform:translate(-50%,-50%)}
 .tbtn{position:absolute;border-radius:50%;background:rgba(10,16,40,.45);border:2px solid rgba(255,255,255,.45);color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none;padding:0}
 .tbtn svg{width:58%;height:58%;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -109,9 +112,9 @@ button{font-family:inherit;cursor:pointer}
 #btn-enter{bottom:calc(104px + env(safe-area-inset-bottom));right:128px;width:64px;height:64px}
 #btn-aim{bottom:calc(186px + env(safe-area-inset-bottom));right:112px;width:58px;height:58px}
 #btn-weapon{bottom:calc(262px + env(safe-area-inset-bottom));right:30px;width:54px;height:54px}
-#btn-sprint{bottom:calc(230px + env(safe-area-inset-bottom));left:160px;width:54px;height:54px}
-.topbtns{position:absolute;top:calc(86px + env(safe-area-inset-top));right:10px;display:flex;gap:8px;pointer-events:auto}
-.topbtns .tbtn{position:static;width:44px;height:44px}
+#btn-sprint{bottom:calc(254px + env(safe-area-inset-bottom));right:98px;width:54px;height:54px}
+.topbtns{position:absolute;top:calc(104px + env(safe-area-inset-top));right:10px;display:flex;gap:7px;pointer-events:auto}
+.topbtns .tbtn{position:static;width:42px;height:42px}
 #pause-menu{position:fixed;inset:0;z-index:30;background:rgba(4,7,20,.82);display:none;overflow-y:auto;padding:20px 14px}
 #pause-menu.open{display:block}
 #pause-menu .wrap{max-width:520px;margin:0 auto}
@@ -129,7 +132,75 @@ button{font-family:inherit;cursor:pointer}
 #wasted{position:fixed;inset:0;z-index:35;background:rgba(60,0,0,.55);display:none;align-items:center;justify-content:center;flex-direction:column}
 #wasted h1{font-size:clamp(40px,11vw,84px);margin:0;color:#ffdddd;letter-spacing:4px;text-shadow:0 6px 30px #000}
 #wasted p{color:#ffd9d9;font-size:16px}
-@media(pointer:fine){#joy,.tbtn.touchonly{display:none!important}}
+@media(max-height:500px){
+ #minimap-wrap{width:88px;height:88px}
+ #district{top:calc(102px + env(safe-area-inset-top))}
+ #objective{top:calc(10px + env(safe-area-inset-top));left:108px;max-width:min(250px,34vw);font-size:12px;padding:5px 9px}
+ .topbtns{top:calc(98px + env(safe-area-inset-top))}
+ #killfeed{top:calc(146px + env(safe-area-inset-top))}
+ #btn-fire{width:84px;height:84px;bottom:calc(72px + env(safe-area-inset-bottom))}
+ #btn-jump{width:58px;height:58px;bottom:calc(164px + env(safe-area-inset-bottom))}
+ #btn-enter{width:58px;height:58px;bottom:calc(80px + env(safe-area-inset-bottom));right:120px}
+ #btn-aim{width:52px;height:52px;bottom:calc(158px + env(safe-area-inset-bottom));right:106px}
+ #btn-weapon{width:48px;height:48px;bottom:calc(228px + env(safe-area-inset-bottom));right:28px}
+ #btn-sprint{width:48px;height:48px;bottom:calc(220px + env(safe-area-inset-bottom));right:92px}
+ #joy{width:108px;height:108px;bottom:calc(58px + env(safe-area-inset-bottom))}
+ #ammo{bottom:calc(18px + env(safe-area-inset-bottom))}
+}
+@media(pointer:fine){#joy,.tbtn.touchonly,.dbtn.touchonly{display:none!important}}
+/* driving buttons (no joystick in car) */
+#drive-controls{display:none}
+body.driving #drive-controls{display:block}
+body.driving #joy,body.driving #btn-sprint,body.driving #btn-fire,
+body.driving #btn-aim,body.driving #btn-jump,body.driving #btn-weapon{display:none!important}
+.dbtn{position:absolute;border-radius:50%;background:rgba(10,16,40,.5);border:2px solid rgba(255,255,255,.5);
+ color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none;padding:0}
+.dbtn svg{width:56%;height:56%;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dbtn.held{background:rgba(255,179,71,.65)}
+#btn-steer-l{bottom:calc(80px + env(safe-area-inset-bottom));left:20px;width:76px;height:76px}
+#btn-steer-r{bottom:calc(80px + env(safe-area-inset-bottom));left:110px;width:76px;height:76px}
+#btn-gas{bottom:calc(72px + env(safe-area-inset-bottom));right:22px;width:82px;height:112px;border-radius:22px;background:rgba(30,140,70,.45)}
+#btn-gas.held{background:rgba(46,204,113,.7)}
+#btn-brake{bottom:calc(72px + env(safe-area-inset-bottom));right:118px;width:70px;height:92px;border-radius:20px;background:rgba(180,40,40,.42)}
+#btn-brake.held{background:rgba(231,76,60,.72)}
+#btn-handbrake{bottom:calc(198px + env(safe-area-inset-bottom));right:34px;width:58px;height:58px}
+#btn-horn{bottom:calc(198px + env(safe-area-inset-bottom));right:108px;width:54px;height:54px}
+#btn-lights{bottom:calc(268px + env(safe-area-inset-bottom));right:36px;width:50px;height:50px}
+body.driving #btn-enter{bottom:calc(268px + env(safe-area-inset-bottom));right:100px;width:54px;height:54px}
+body.driving #ammo,body.driving #rotate-hint{display:none!important}
+body.driving #speedo{right:206px;bottom:calc(84px + env(safe-area-inset-bottom))}
+body.driving #toasts{bottom:calc(196px + env(safe-area-inset-bottom))}
+@media(max-height:500px){
+ #btn-steer-l,#btn-steer-r{width:66px;height:66px;bottom:calc(56px + env(safe-area-inset-bottom))}
+ #btn-steer-r{left:98px}
+ #btn-gas{width:74px;height:92px;bottom:calc(50px + env(safe-area-inset-bottom))}
+ #btn-brake{width:64px;height:80px;bottom:calc(50px + env(safe-area-inset-bottom));right:108px}
+ #btn-handbrake{bottom:calc(154px + env(safe-area-inset-bottom));width:52px;height:52px}
+ #btn-horn{bottom:calc(154px + env(safe-area-inset-bottom));right:100px;width:50px;height:50px}
+ #btn-lights{bottom:calc(214px + env(safe-area-inset-bottom));width:46px;height:46px}
+ body.driving #btn-enter{bottom:calc(214px + env(safe-area-inset-bottom));right:94px;width:50px;height:50px}
+ body.driving #speedo{right:192px;bottom:calc(58px + env(safe-area-inset-bottom))}
+}
+/* hitmarker, interact prompt, rotate hint, emote wheel, shop menu */
+#hitmarker{position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%) rotate(45deg);display:none;pointer-events:none}
+#hitmarker:before,#hitmarker:after{content:'';position:absolute;background:#ffd23c;box-shadow:0 0 4px #000}
+#hitmarker:before{left:50%;top:0;width:3px;height:100%;transform:translateX(-50%)}
+#hitmarker:after{top:50%;left:0;height:3px;width:100%;transform:translateY(-50%)}
+#btn-interact{position:absolute;bottom:calc(196px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(255,179,71,.92);border:none;color:#241300;font-weight:900;font-size:15px;border-radius:24px;padding:11px 22px;display:none;pointer-events:auto;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#rotate-hint{position:absolute;bottom:calc(52px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(5,10,28,.66);color:#ffd98a;font-size:12px;font-weight:700;border-radius:16px;padding:5px 14px;display:none;white-space:nowrap}
+@media(orientation:portrait) and (pointer:coarse){#hud.on #rotate-hint{display:block}}
+#emote-wheel{position:absolute;bottom:calc(150px + env(safe-area-inset-bottom));right:16px;display:none;grid-template-columns:1fr 1fr;gap:9px;pointer-events:auto}
+#emote-wheel.open{display:grid}
+.emote-btn{width:66px;height:66px;border-radius:50%;background:rgba(10,16,40,.78);border:2px solid rgba(255,255,255,.55);color:#fff;font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+.emote-btn svg{width:26px;height:26px;fill:none;stroke:#ffd98a;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#shop-menu{position:fixed;inset:0;z-index:32;background:rgba(4,7,20,.72);display:none;align-items:center;justify-content:center;padding:16px}
+#shop-menu.open{display:flex}
+#shop-menu .wrap{width:min(440px,94vw);max-height:88vh;overflow-y:auto}
+#shop-menu h2{text-align:center;color:#ffd98a;margin:4px 0 10px}
+.shop-item{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0;background:#16225a;border:1px solid #33448a;color:#fff;border-radius:12px;padding:13px 14px;font-size:15px;font-weight:800;text-align:start}
+.shop-item small{display:block;color:#9db4ff;font-weight:500;font-size:12px;margin-top:2px}
+.shop-item .price{margin-inline-start:auto;color:#7ee2a8;flex:none}
+.shop-item:disabled{opacity:.45}
 </style>
 </head>
 <body>
@@ -191,6 +262,8 @@ button{font-family:inherit;cursor:pointer}
   <div id="fps"></div>
  </div>
  <div class="topbtns">
+  <button class="tbtn" id="btn-full" title="ملء الشاشة"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button class="tbtn" id="btn-emote" title="الحركات"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M12 10v5M7 12l5-2 5 2M9 21l3-6 3 6"/></svg></button>
   <button class="tbtn" id="btn-map" title="الخريطة"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></button>
   <button class="tbtn" id="btn-chat" title="الدردشة"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg></button>
   <button class="tbtn" id="btn-pause" title="القائمة"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
@@ -204,8 +277,8 @@ button{font-family:inherit;cursor:pointer}
  </div>
  <div id="dialogue"><div class="who"></div><div class="txt"></div><button id="dlg-next">كمّل</button></div>
  <div id="bars">
-  <div class="bar"><i id="armor-fill" style="width:0%"></i></div>
-  <div class="bar"><i id="hp-fill" style="width:100%"></i></div>
+  <div class="barrow"><span>درع</span><div class="bar"><i id="armor-fill" style="width:0%"></i></div></div>
+  <div class="barrow"><span>صحة</span><div class="bar"><i id="hp-fill" style="width:100%"></i></div></div>
  </div>
  <div id="ammo"><div id="weapon-name"></div><span id="ammo-num"></span></div>
  <div id="speedo">0 <small>كم/س</small></div>
@@ -216,6 +289,24 @@ button{font-family:inherit;cursor:pointer}
  <button class="tbtn touchonly" id="btn-aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg></button>
  <button class="tbtn touchonly" id="btn-weapon"><svg viewBox="0 0 24 24"><path d="M4 8h13l3 3-3 3H4z"/><path d="M8 14v6h4v-6"/></svg></button>
  <button class="tbtn touchonly" id="btn-sprint"><svg viewBox="0 0 24 24"><path d="M13 3 5 13h5l-1 8 8-11h-5z"/></svg></button>
+ <div id="drive-controls">
+  <button class="dbtn touchonly" id="btn-steer-l" title="يسار"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="dbtn touchonly" id="btn-steer-r" title="يمين"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="dbtn touchonly" id="btn-gas" title="بنزين"><svg viewBox="0 0 24 24"><path d="M12 19V6M6 11l6-6 6 6"/></svg></button>
+  <button class="dbtn touchonly" id="btn-brake" title="فرامل"><svg viewBox="0 0 24 24"><path d="M12 5v13M6 13l6 6 6-6"/></svg></button>
+  <button class="dbtn touchonly" id="btn-handbrake" title="فرامل اليد"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16.5v.5"/></svg></button>
+  <button class="dbtn touchonly" id="btn-horn" title="كلاكسون"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 5V5l-6 5H4z"/><path d="M16 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+  <button class="dbtn touchonly" id="btn-lights" title="الضوء"><svg viewBox="0 0 24 24"><path d="M6 5a8 8 0 0 1 0 14z"/><path d="M11 7l7-2M11 12h8M11 17l7 2"/></svg></button>
+ </div>
+ <div id="hitmarker"></div>
+ <button id="btn-interact"></button>
+ <div id="rotate-hint">دوّر التيليفون للأفقي لتجربة أحسن — ولا ضغط زر ملء الشاشة</div>
+ <div id="emote-wheel">
+  <button class="emote-btn" data-emote="dance"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>رقصة</button>
+  <button class="emote-btn" data-emote="wave"><svg viewBox="0 0 24 24"><path d="M8 21V10M8 10V5.5a1.5 1.5 0 0 1 3 0V4a1.5 1.5 0 0 1 3 0v1a1.5 1.5 0 0 1 3 0v6c0 6-3 10-9 10z"/></svg>تحية</button>
+  <button class="emote-btn" data-emote="cheer"><svg viewBox="0 0 24 24"><path d="M12 21v-8M12 13 6 6M12 13l6-7"/><circle cx="12" cy="4" r="2"/></svg>احتفال</button>
+  <button class="emote-btn" data-emote="sit"><svg viewBox="0 0 24 24"><path d="M7 4v9h9M7 13l-2 7M16 13v7"/></svg>جلوس</button>
+ </div>
  <div id="plates"></div>
 </div>
 
@@ -247,6 +338,12 @@ button{font-family:inherit;cursor:pointer}
   <button class="pbtn" id="pm-leave">اخرج للوبي</button>
  </div>
 </div>
+
+<div id="shop-menu"><div class="wrap card">
+ <h2 id="shop-title">المحل</h2>
+ <div id="shop-items"></div>
+ <button class="pbtn" id="shop-close">سدّ ورجع</button>
+</div></div>
 
 <div id="wasted"><h1>طِحتي</h1><p id="wasted-txt">غادي تفيق فالمستشفى…</p></div>
 
